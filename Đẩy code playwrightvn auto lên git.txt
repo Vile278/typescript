@@ -1,0 +1,82 @@
+Bước 1: khởi tạo git trong folder playwrightvn:
+git init
+git add .
+git commit -m "init playwright project"
+ 
+Bước 2: tạo folder playwrightvn trên github:
+2-1 Nếu là repository mới toanh:
+git remote add origin https://github.com/Vile278/playwrightvn.git
+
+git branch -M main
+git push -u origin main // code được đẩy lên git
+
+2-2 Nếu repository đã tồn tại và đã push code lên đó trước đây thì làm như sau: 
+ví dụ playwrightwebtradecenter là repository đã tồn tại code rồi
+git remote set-url origin https://github.com/Vile278/playwrightwebtradecenter.git 
+git add .
+git commit -m "code latest 22-Mar-26"
+git push -u origin main
+
+2-3: có thể xoá repository đi sau đó thực hiện add lai:
+git remote remove origin
+git remote add origin https://github.com/Vile278/playwrightwebtradecenter.git
+git add .
+git commit -m "code latest 22-Mar-26"
+git push -u origin main
+
+Bước 3: tạo file để chạy git
+tạo folder .github/workflows
+tạo file name playwright.yml trong workflows
+(nội dung file xem bên dưới)
+đẩy nó lên git:
+git add
+git commit -m "abc xyz"
+git push
+
+Sau khi làm đúng 3 step trên thì vào action sẽ thấy code auto đã chạy
+
+
+Bước 4: sửa file playwright.yml để có thể chạy lại auto trên UI of git
+Thêm dòng: workflow_dispatch:
+Sau đó add + commit + push lại code là thấy auto chạy
+
+
+Bước 5: lập lịch để chạy
+ví dụ chạy lúc 8h sáng thì sửa file playwright.yml thêm schedule:
+- cron: "0 8 * * *" 
+(vì giờ VN là UTC + 7)
+Sau đó add + commit + push lại code
+
+
+Nội dung file playwright.yml
+name: Playwright Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 1 * * *" # Runs every day at 8:00 giờ VN  
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Run tests
+        run: npx playwright test
